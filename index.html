@@ -2972,8 +2972,19 @@ const close=()=>{modal.classList.remove('open');if(document.activeElement)docume
 $('closeSet').onclick=close;
 modal.addEventListener('pointerdown',e=>{if(e.target===modal)close()});
 addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+function loopGif(buf){
+  const u=new Uint8Array(buf),sig=[78,69,84,83,67,65,80,69,50,46,48];
+  for(let i=1;i<u.length-16;i++){
+    if(u[i-1]!==11)continue;let ok=1;for(let k=0;k<11;k++)if(u[i+k]!==sig[k]){ok=0;break}
+    if(ok&&u[i+11]===3&&u[i+12]===1){u[i+13]=0;u[i+14]=0;return u}
+  }
+  if(u.length<14||u[0]!==71||u[1]!==73||u[2]!==70)return u;
+  const at=13+((u[10]&128)?3*(1<<((u[10]&7)+1)):0),ext=[0x21,0xFF,0x0B,...sig,3,1,0,0,0],o=new Uint8Array(u.length+ext.length);
+  o.set(u.subarray(0,at));o.set(ext,at);o.set(u.subarray(at),at+ext.length);return o;
+}
 $('file').addEventListener('change',e=>{
-  const f=e.target.files[0];if(!f)return;
+  const f0=e.target.files[0];if(!f0)return;
+  const go=f=>{
   const r=new FileReader();
   r.onload=()=>{
     const im=new Image();
@@ -2985,7 +2996,7 @@ $('file').addEventListener('change',e=>{
         c.width=Math.round(w*s);c.height=Math.round(h*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);
         src=c.toDataURL('image/jpeg',.85);w=c.width;h=c.height;
       }
-      cfg.img=src;cfg.bgcx=.5;cfg.bgcy=.5;cfg.bgcw=1;
+      cfg.img=src;cfg.gifLoop=1;cfg.bgcx=.5;cfg.bgcy=.5;cfg.bgcw=1;
       bgSrc=src;bgDim=[w,h];$('bgimg').style.backgroundImage=`url("${src}")`;
       applyCfg();saveCfg();
       if(gif){try{localStorage.setItem('cube.cfg',JSON.stringify(cfg))}catch(er){toast(t('gifBig'))}}
@@ -2994,6 +3005,8 @@ $('file').addEventListener('change',e=>{
     im.src=r.result;
   };
   r.readAsDataURL(f);e.target.value='';
+  };
+  if(f0.type==='image/gif')f0.arrayBuffer().then(b=>go(new File([loopGif(b)],f0.name,{type:'image/gif'}))).catch(()=>go(f0));else go(f0);
 });
 
 // ---- crop picker (user chooses the visible area; GIFs keep animating)
@@ -3053,6 +3066,9 @@ function applyLang(){
 }
 if(!(cfg.puzzle in LEN))cfg.puzzle='3';
 applyCfg();applyLang();newScramble();resetClock();
+if(cfg.img&&cfg.img.startsWith('data:image/gif')&&!cfg.gifLoop){
+  fetch(cfg.img).then(r=>r.arrayBuffer()).then(b=>{const fr=new FileReader();fr.onload=()=>{cfg.img=fr.result;cfg.gifLoop=1;saveCfg();layoutBg()};fr.readAsDataURL(new Blob([loopGif(b)],{type:'image/gif'}))}).catch(()=>{});
+}
 })();
 </script>
 </body>
