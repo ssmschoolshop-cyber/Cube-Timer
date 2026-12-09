@@ -80,7 +80,7 @@ button:hover{box-shadow:0 0 18px rgba(143,211,255,.25)} button:active{transform:
 @keyframes fly{to{transform:translate(var(--dx),var(--dy)) rotate(540deg);opacity:0}}
 @media(prefers-reduced-motion:reduce){.aurora i,.row,#time,.confetti,.stage::before,.sheet{animation:none!important}}
 select{font:inherit;font-size:14px;color:var(--text);background:color-mix(in srgb,var(--bg) 82%,var(--text) 18%);border:1px solid var(--line);border-radius:10px;padding:6px 10px;cursor:pointer}
-.stage{padding-top:clamp(130px,24vh,210px)}
+.stage{padding-top:clamp(130px,24vh,210px);touch-action:none;-webkit-touch-callout:none}
 .scr{position:absolute;top:16px;left:0;right:0;display:flex;flex-direction:column;align-items:center;gap:12px;padding:0 20px;cursor:default;transition:opacity .25s}
 #scrName{font-size:13px;color:var(--ready);min-height:0}#scrName:empty{display:none}.flash{animation:in .35s ease-out}
 #scrText{white-space:pre-line;max-width:900px;max-height:26vh;overflow:auto;font-size:clamp(16px,2vw,24px);line-height:1.7;letter-spacing:.04em;word-spacing:.35em;font-weight:400;font-variant-numeric:tabular-nums}
@@ -91,7 +91,18 @@ button{background:color-mix(in srgb,var(--btn) 9%,transparent)}button:hover{back
 #time small{font-size:.55em;letter-spacing:0}
 #diff{height:20px;margin-top:6px;font-size:15px;font-variant-numeric:tabular-nums}#diff.good{color:var(--ready)}#diff.bad{color:var(--hold)}
 #avgL{margin-top:4px;font-size:13px;color:var(--muted);white-space:pre;font-variant-numeric:tabular-nums;min-height:18px}
-.side{transition:opacity .3s}body.timing.hidetm .side{opacity:0;pointer-events:none}
+.side>.card{transition:opacity .3s}body.focus .side,body.focus .topbar,body.focus .scr{opacity:0!important;pointer-events:none!important}
+.side>.card.head{position:relative;z-index:5}
+#menuBtn{padding:8px 11px;display:flex;align-items:center}
+.topbar{position:fixed;top:28px;right:36px;z-index:7;transition:opacity .3s}
+.side{transition:opacity .3s}
+@media(max-width:800px){.topbar{top:16px;right:16px}}
+.menu{position:absolute;right:0;top:calc(100% + 8px);min-width:230px;padding:6px;border-radius:14px;z-index:6;background:color-mix(in srgb,var(--bg) 90%,var(--text) 10%);border:1px solid var(--line);box-shadow:0 18px 50px rgba(0,0,0,.45);animation:in .18s ease-out}
+.menu button{display:flex;justify-content:space-between;align-items:center;width:100%;text-align:left;border:none;background:transparent;padding:10px 12px;font-size:14px;border-radius:9px}
+.menu button:hover{background:color-mix(in srgb,var(--btn) 14%,transparent)}
+.menu button[data-on="1"]::after{content:"✓";color:var(--ready);font-weight:600}
+body.timeonly .scr,body.timeonly #hint,body.timeonly #avgL,body.timeonly #diff,body.timeonly .side>.card.stats{display:none}
+body.timeonly .stage{padding-top:0}
 .row{flex-wrap:wrap}.sub{width:100%;padding-left:34px;font-size:11px;color:var(--muted);white-space:pre-wrap;word-break:break-word}
 .sh-body{display:flex;gap:16px}.tabs{display:flex;flex-direction:column;gap:4px;min-width:118px}.tabs button{text-align:left}.tabs button.on{background:color-mix(in srgb,var(--ready) 22%,transparent);border-color:color-mix(in srgb,var(--ready) 55%,transparent)}
 .panel{flex:1;min-width:0;max-height:58vh;overflow:auto;padding-right:6px}.panel .set label{padding-right:12px}
@@ -104,18 +115,33 @@ input[type=checkbox]{width:18px;height:18px;accent-color:var(--ready);cursor:poi
 .qrbox{background:#fff;padding:16px;border-radius:16px;width:min(270px,100%);margin:6px auto 0}.qrbox svg{width:100%;height:auto;display:block}
 .dshow{text-align:center;font-size:30px;font-weight:600;margin-top:14px;font-variant-numeric:tabular-nums}
 .dhint{text-align:center;font-size:13px;color:var(--muted);margin-top:4px}
+.dtimer{text-align:center;font-size:14px;margin-top:8px;font-variant-numeric:tabular-nums;color:var(--ready)}.dtimer.exp{color:var(--hold)}
+.qrbox{position:relative}.qrbox svg{transition:opacity .3s,filter .3s}.qrbox.exp svg{opacity:.06;filter:blur(6px)}
+.qrbox.exp::after{content:attr(data-msg);position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#444;font-weight:600;font-size:18px;text-align:center;padding:16px}
+button:disabled{opacity:.4;cursor:not-allowed}
 .credit{text-align:center;font-size:12px;color:var(--muted);margin-top:14px}
 #toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,20px);opacity:0;pointer-events:none;padding:10px 16px;border-radius:12px;font-size:14px;background:color-mix(in srgb,var(--bg) 85%,var(--text) 15%);border:1px solid var(--line);z-index:20;transition:opacity .25s,transform .25s}#toast.show{opacity:1;transform:translate(-50%,0)}
 @media(min-width:801px){body.left .app{grid-template-columns:340px 1fr}body.left .side{order:-1}}
 @media(max-width:800px){.sh-body{flex-direction:column}.tabs{flex-direction:row;flex-wrap:wrap}
   body{overflow:auto}.app{grid-template-columns:1fr;height:auto;min-height:var(--zh,100vh)}
-  .stage{min-height:55vh}.list{max-height:320px}
+  .stage{min-height:55vh;padding-top:64px;justify-content:flex-start;gap:8px}.list{max-height:320px}
+  .scr{position:static;padding:0;margin-bottom:20px}
+  body.timeonly .stage{justify-content:center;padding-top:0}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
 <div class="aurora"><i></i><i></i><i></i></div>
+<div class="topbar" id="topbar"><button id="menuBtn" aria-label="Menu" aria-haspopup="true" aria-expanded="false"><svg width="20" height="14" viewBox="0 0 20 14" aria-hidden="true"><path d="M1 1h18M1 7h18M1 13h18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+    <div class="menu" id="menu" hidden role="menu">
+      <button id="openSet" data-i18n="settings">Settings</button>
+      <button id="openDonate" data-i18n="donate">♥ Donate</button>
+      <button id="togTO" data-i18n="timeOnly">Time only mode</button>
+      <button id="menuScr"></button>
+      <button id="menuShare" data-i18n="shareLatest">Share latest time</button>
+      <button id="menuExport" data-i18n="exportT">Export times</button>
+    </div></div>
 <div class="app">
   <main class="stage" id="stage" tabindex="-1">
     <div class="scr" id="scr">
@@ -135,7 +161,7 @@ input[type=checkbox]{width:18px;height:18px;accent-color:var(--ready);cursor:poi
     <div id="pb" data-i18n="newBest">New best time</div>
   </main>
   <aside class="side">
-    <div class="card head"><h1>Cube Timer</h1><span style="display:flex;gap:6px"><button id="openDonate" data-i18n="donate">♥ Donate</button><button id="openSet" data-i18n="settings">Settings</button></span></div>
+    <div class="card head"><h1>Cube Timer</h1></div>
     <div class="card stats">
       <div class="stat best"><span data-i18n="best">Best</span><b id="sBest">–</b></div>
       <div class="stat"><span data-i18n="worst">Worst</span><b id="sWorst">–</b></div>
@@ -166,7 +192,8 @@ input[type=checkbox]{width:18px;height:18px;accent-color:var(--ready);cursor:poi
       <div class="qrbox" id="dQR"></div>
       <div class="dshow" id="dShow"></div>
       <p class="dhint" data-i18n="scanHint">Scan with your banking app to donate</p>
-      <div class="actions"><button id="dBack" data-i18n="back">Back</button><button class="dClose" data-i18n="done">Done</button></div>
+      <div class="dtimer" id="dTimer"></div>
+      <div class="actions"><button id="dSave" data-i18n="saveQr">Save QR code</button><button id="dNew" data-i18n="newQr" hidden>New QR</button><button id="dBack" data-i18n="back">Back</button><button class="dClose" data-i18n="done">Done</button></div>
     </div>
     <p class="credit" data-i18n="credit">Created by Prince Thailand, 9/12/69</p>
   </div>
@@ -2481,8 +2508,8 @@ var qrcode = function() {
 (()=>{
 const $=id=>document.getElementById(id), root=document.documentElement.style;
 const DEF={lang:'en',puzzle:'3',idle:'#ffffff',hold:'#ff6b81',ready:'#34f5c5',run:'#8fd3ff',bg:'#0a0f1f',text:'#f4f7ff',board:'#ffffff',btn:'#ffffff',pb:'#ffd166',theme:'aurora',dim:30,img:'',
- hideTm:1,ms:0,tfmt:'auto',avgLabel:1,diff:'gr',hints:1,zoom:100,font:'def',tsize:70,smallDec:1,pos:'right',
- mouse:1,insp:0,holdT:0.4,upd:'real',stopAny:0,scrShow:1,scrSize:20,scrAuto:1,scrMono:0,scrAlign:'center',trim:5,showScrList:0,showDate:0};
+ hideTm:1,timeOnly:0,ms:0,tfmt:'auto',avgLabel:1,diff:'gr',hints:1,zoom:100,font:'def',tsize:70,smallDec:1,pos:'right',
+ mouse:1,insp:0,holdT:1.2,hold12:1,upd:'real',stopAny:0,scrShow:1,scrSize:20,scrAuto:1,scrMono:0,scrAlign:'center',trim:5,showScrList:0,showDate:0};
 const THEMES={
  aurora:{text:'#f4f7ff',bg:'#0a0f1f',idle:'#ffffff',hold:'#ff6b81',ready:'#34f5c5',run:'#8fd3ff',board:'#ffffff',btn:'#ffffff',pb:'#ffd166'},
  light:{text:'#1c2333',bg:'#eef2fb',idle:'#1c2333',hold:'#e5484d',ready:'#12a594',run:'#3e63dd',board:'#000000',btn:'#000000',pb:'#d97706'},
@@ -2495,10 +2522,10 @@ const store={
   get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},
   set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
 };
-cfg={...DEF,...store.get('cube.cfg',{})}; times=store.get('cube.times',[]);
+cfg={...DEF,...store.get('cube.cfg',{})};if(!store.get('cube.cfg',{}).hold12){cfg.holdT=1.2;cfg.hold12=1;store.set('cube.cfg',cfg)} times=store.get('cube.times',[]);
 const T={
- en:{settings:'Settings',best:'Best',worst:'Worst',average:'Average',solves:'Solves',ao5:'Average of 5',ao12:'Average of 12',times:'Times',clearAll:'Clear all',confirm:'Click again to confirm',newBest:'New best time',cIdle:'Timer color',cHold:'Holding color',cReady:'Ready color',cRun:'Running color',cBg:'Background color',dim:'Background dimming',lang:'Language',importBg:'Import background',removeBg:'Remove image',reset:'Reset all',done:'Done',delete:'Delete',deleteAria:'Delete time',empty:'No times yet. Hold space to start your first solve.',hintStart:'Hold space until it turns green, then release',hintHolding:'Keep holding…',hintRelease:'Release to start',hintStop:'Press space to stop',hintNext:'Hold space to start the next solve',hintLonger:'Hold a little longer until it turns green',rndPuz:'Random puzzle',prevScr:'Last',newScr:'New scramble',export:'Export',donate:'♥ Donate',donateTitle:'Support the creator',amountLbl:'Enter amount (THB)',next:'Next',back:'Back',cancel:'Cancel',scanHint:'Scan with your banking app to donate',amountErr:'Enter an amount from 1 to 100,000 baht',credit:'Created by Prince Thailand, 9/12/69',share:'Share',hideScr:'Hide scramble',showScr:'Show scramble',copied:'Copied to clipboard',imgSaved:'Image saved to your downloads',noShare:'No time to share yet',hintInsp:'Inspection: hold space, release to start'},
- th:{settings:'ตั้งค่า',best:'ดีที่สุด',worst:'แย่ที่สุด',average:'เฉลี่ย',solves:'จำนวนครั้ง',ao5:'เฉลี่ย 5 ครั้ง',ao12:'เฉลี่ย 12 ครั้ง',times:'เวลา',clearAll:'ล้างทั้งหมด',confirm:'กดอีกครั้งเพื่อยืนยัน',newBest:'สถิติใหม่!',cIdle:'สีตัวเลขเวลา',cHold:'สีตอนกดค้าง',cReady:'สีตอนพร้อม',cRun:'สีตอนจับเวลา',cBg:'สีพื้นหลัง',dim:'ความมืดของพื้นหลัง',lang:'ภาษา',importBg:'นำเข้าพื้นหลัง',removeBg:'ลบรูปภาพ',reset:'รีเซ็ตทั้งหมด',done:'เสร็จสิ้น',delete:'ลบ',deleteAria:'ลบเวลา',empty:'ยังไม่มีเวลา กดปุ่มเว้นวรรคค้างไว้เพื่อเริ่มครั้งแรก',hintStart:'กดปุ่มเว้นวรรคค้างไว้จนเป็นสีเขียว แล้วปล่อยเพื่อเริ่ม',hintHolding:'กดค้างไว้…',hintRelease:'ปล่อยเพื่อเริ่ม',hintStop:'กดเว้นวรรคเพื่อหยุด',hintNext:'กดเว้นวรรคค้างไว้เพื่อเริ่มครั้งต่อไป',hintLonger:'กดค้างนานอีกนิดจนเป็นสีเขียว',rndPuz:'สุ่มประเภท',prevScr:'ก่อนหน้า',newScr:'สุ่มสูตรใหม่',export:'ส่งออก',donate:'♥ สนับสนุน',donateTitle:'สนับสนุนผู้สร้าง',amountLbl:'ใส่จำนวนเงิน (บาท)',next:'ถัดไป',back:'ย้อนกลับ',cancel:'ยกเลิก',scanHint:'สแกนด้วยแอปธนาคารเพื่อบริจาค',amountErr:'ใส่จำนวนเงิน 1 ถึง 100,000 บาท',credit:'สร้างโดย Prince Thailand, 9/12/69',share:'แชร์',hideScr:'ซ่อนสูตรสุ่ม',showScr:'แสดงสูตรสุ่ม',copied:'คัดลอกแล้ว',imgSaved:'บันทึกรูปภาพแล้ว',noShare:'ยังไม่มีเวลาให้แชร์',hintInsp:'ตรวจสอบ: กดเว้นวรรคค้างแล้วปล่อยเพื่อเริ่ม'}
+ en:{settings:'Settings',best:'Best',worst:'Worst',average:'Average',solves:'Solves',ao5:'Average of 5',ao12:'Average of 12',times:'Times',clearAll:'Clear all',confirm:'Click again to confirm',newBest:'New best time',cIdle:'Timer color',cHold:'Holding color',cReady:'Ready color',cRun:'Running color',cBg:'Background color',dim:'Background dimming',lang:'Language',importBg:'Import background',removeBg:'Remove image',reset:'Reset all',done:'Done',delete:'Delete',deleteAria:'Delete time',empty:'No times yet. Hold space to start your first solve.',hintStart:'Hold space until it turns green, then release',hintHolding:'Keep holding…',hintRelease:'Release to start',hintStop:'Press space to stop',hintNext:'Hold space to start the next solve',hintLonger:'Hold a little longer until it turns green',rndPuz:'Random puzzle',prevScr:'Last',newScr:'New scramble',export:'Export',timeOnly:'Time only mode',shareLatest:'Share latest time',exportT:'Export times',donate:'♥ Donate',donateTitle:'Support the creator',amountLbl:'Enter amount (THB)',next:'Next',back:'Back',cancel:'Cancel',scanHint:'Scan with your banking app to donate',amountErr:'Enter an amount from 1 to 100,000 baht',credit:'Created by Prince Thailand, 9/12/69',share:'Share',hideScr:'Hide scramble',showScr:'Show scramble',copied:'Copied to clipboard',imgSaved:'Image saved to your downloads',noShare:'No time to share yet',hintInsp:'Inspection: hold space, release to start',saveQr:'Save QR code',newQr:'New QR',qrLeft:'Expires in',qrExpired:'QR expired',qrSaved:'QR code saved',qrValid:'Valid until'},
+ th:{settings:'ตั้งค่า',best:'ดีที่สุด',worst:'แย่ที่สุด',average:'เฉลี่ย',solves:'จำนวนครั้ง',ao5:'เฉลี่ย 5 ครั้ง',ao12:'เฉลี่ย 12 ครั้ง',times:'เวลา',clearAll:'ล้างทั้งหมด',confirm:'กดอีกครั้งเพื่อยืนยัน',newBest:'สถิติใหม่!',cIdle:'สีตัวเลขเวลา',cHold:'สีตอนกดค้าง',cReady:'สีตอนพร้อม',cRun:'สีตอนจับเวลา',cBg:'สีพื้นหลัง',dim:'ความมืดของพื้นหลัง',lang:'ภาษา',importBg:'นำเข้าพื้นหลัง',removeBg:'ลบรูปภาพ',reset:'รีเซ็ตทั้งหมด',done:'เสร็จสิ้น',delete:'ลบ',deleteAria:'ลบเวลา',empty:'ยังไม่มีเวลา กดปุ่มเว้นวรรคค้างไว้เพื่อเริ่มครั้งแรก',hintStart:'กดปุ่มเว้นวรรคค้างไว้จนเป็นสีเขียว แล้วปล่อยเพื่อเริ่ม',hintHolding:'กดค้างไว้…',hintRelease:'ปล่อยเพื่อเริ่ม',hintStop:'กดเว้นวรรคเพื่อหยุด',hintNext:'กดเว้นวรรคค้างไว้เพื่อเริ่มครั้งต่อไป',hintLonger:'กดค้างนานอีกนิดจนเป็นสีเขียว',rndPuz:'สุ่มประเภท',prevScr:'ก่อนหน้า',newScr:'สุ่มสูตรใหม่',export:'ส่งออก',timeOnly:'โหมดแสดงเวลาอย่างเดียว',shareLatest:'แชร์เวลาล่าสุด',exportT:'ส่งออกเวลา',donate:'♥ สนับสนุน',donateTitle:'สนับสนุนผู้สร้าง',amountLbl:'ใส่จำนวนเงิน (บาท)',next:'ถัดไป',back:'ย้อนกลับ',cancel:'ยกเลิก',scanHint:'สแกนด้วยแอปธนาคารเพื่อบริจาค',amountErr:'ใส่จำนวนเงิน 1 ถึง 100,000 บาท',credit:'สร้างโดย Prince Thailand, 9/12/69',share:'แชร์',hideScr:'ซ่อนสูตรสุ่ม',showScr:'แสดงสูตรสุ่ม',copied:'คัดลอกแล้ว',imgSaved:'บันทึกรูปภาพแล้ว',noShare:'ยังไม่มีเวลาให้แชร์',hintInsp:'ตรวจสอบ: กดเว้นวรรคค้างแล้วปล่อยเพื่อเริ่ม',saveQr:'บันทึก QR code',newQr:'สร้าง QR ใหม่',qrLeft:'หมดอายุใน',qrExpired:'QR หมดอายุแล้ว',qrSaved:'บันทึก QR code แล้ว',qrValid:'ใช้ได้ถึง'}
 };
 const t=k=>(T[cfg.lang]||T.en)[k];
 
@@ -2523,7 +2550,7 @@ function applyCfg(){
   const z=cfg.zoom/100;root.setProperty('--z',z);root.setProperty('--zh',(100/z)+'vh');
   root.setProperty('--tsize',`min(${24+cfg.tsize*2.2}px,24vw)`);root.setProperty('--tfont',FONTS[cfg.font]||FONTS.def);
   const b=document.body;
-  b.classList.toggle('hasimg',!!cfg.img);b.classList.toggle('left',cfg.pos==='left');b.classList.toggle('hidetm',!!cfg.hideTm);
+  b.classList.toggle('hasimg',!!cfg.img);b.classList.toggle('left',cfg.pos==='left');b.classList.toggle('hidetm',!!cfg.hideTm);b.classList.toggle('timeonly',!!cfg.timeOnly);$('togTO').dataset.on=cfg.timeOnly?1:0;
   b.style.backgroundImage=cfg.img?`url("${cfg.img}")`:'none';
   b.style.setProperty('--veil',`rgba(0,0,0,${cfg.img?cfg.dim/100:0})`);
   $('hint').style.display=cfg.hints?'':'none';
@@ -2531,7 +2558,7 @@ function applyCfg(){
   st.fontFamily=cfg.scrMono?"ui-monospace,Menlo,Consolas,monospace":'';
   showScr();updTog();
 }
-function updTog(){const b=$('togScr');if(b)b.textContent=t(cfg.scrShow?'hideScr':'showScr')}
+function updTog(){const b=$('togScr');if(b)b.textContent=t(cfg.scrShow?'hideScr':'showScr');$('menuScr').textContent=t(cfg.scrShow?'hideScr':'showScr')}
 function saveCfg(){store.set('cube.cfg',cfg)}
 
 function render(){
@@ -2563,7 +2590,7 @@ let state='idle', holdStart=0, holdTimer=0, startT=0, raf=0, justStopped=false;
 const timeEl=$('time'), hint=$('hint'), pb=$('pb');
 let hintKey='hintStart';const setHint=k=>{hintKey=k;hint.textContent=t(k)};
 const setTime=str=>{const i=str.lastIndexOf('.');if(cfg.smallDec&&i>0)timeEl.innerHTML=str.slice(0,i)+'<small>'+str.slice(i)+'</small>';else timeEl.textContent=str};
-const setCls=c=>{timeEl.className=c;$('stage').dataset.s=c;document.body.classList.toggle('timing',c==='run')};
+const setCls=c=>{timeEl.className=c;$('stage').dataset.s=c;document.body.classList.toggle('timing',c==='run');document.body.classList.toggle('focus',!!cfg.hideTm&&(c==='ready'||c==='run'))};
 
 // ---- scrambles (random-move)
 const LEN={2:9,3:20,4:40,5:60,6:80,7:100,py:10,sk:11,oh:1,bld:1,fm:1,b4:1,b5:1,mg:1,ck:1,sq:1,rnd:1};
@@ -2705,8 +2732,9 @@ function release(){
 }
 
 const modal=$('modal');
+const blocked=()=>document.querySelector('.modal.open')||!$('menu').hidden;
 addEventListener('keydown',e=>{
-  if(document.querySelector('.modal.open'))return;
+  if(blocked())return;
   if(e.code!=='Space'){
     if(state==='running'&&cfg.stopAny&&!e.repeat&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&e.key!=='F5'&&e.key!=='F12'){e.preventDefault();press()}
     return;
@@ -2714,12 +2742,14 @@ addEventListener('keydown',e=>{
   e.preventDefault();if(e.repeat)return;press();
 });
 addEventListener('keyup',e=>{
-  if(document.querySelector('.modal.open'))return;
+  if(blocked())return;
   if(e.code!=='Space'){if(justStopped)justStopped=false;return}
   e.preventDefault();release();
 });
 $('stage').addEventListener('pointerdown',e=>{if(!cfg.mouse&&state!=='running')return;e.preventDefault();press()});
 addEventListener('pointerup',()=>{if(state!=='idle'||justStopped)release()});
+addEventListener('pointercancel',()=>{if(state==='holding'||state==='ready'){clearTimeout(holdTimer);state='idle';setCls('');setHint('hintLonger')}});
+document.addEventListener('pointerdown',e=>{if(state==='running'&&!e.target.closest('#stage,button,select,input,.modal')){e.preventDefault();press()}});
 
 // ---- share + scramble toggle
 let toastT=0;
@@ -2763,6 +2793,17 @@ async function share(tm){
 $('shareBtn').onclick=e=>{share(times[times.length-1]);e.currentTarget.blur()};
 $('togScr').onclick=e=>{cfg.scrShow=cfg.scrShow?0:1;saveCfg();applyCfg();buildSet();e.currentTarget.blur()};
 
+// ---- top-right menu
+const menu=$('menu'),closeMenu=()=>{menu.hidden=true;$('menuBtn').setAttribute('aria-expanded','false')};
+$('menuBtn').onclick=e=>{const open=menu.hidden;menu.hidden=!open;e.currentTarget.setAttribute('aria-expanded',String(open));e.currentTarget.blur()};
+menu.addEventListener('click',e=>{if(e.target.closest('button'))closeMenu()});
+document.addEventListener('pointerdown',e=>{if(!menu.hidden&&!e.target.closest('#menu,#menuBtn')){closeMenu();e.stopPropagation()}},true);
+addEventListener('keydown',e=>{if(e.key==='Escape')closeMenu()});
+$('togTO').onclick=()=>{cfg.timeOnly=cfg.timeOnly?0:1;saveCfg();applyCfg();buildSet()};
+$('menuScr').onclick=()=>$('togScr').click();
+$('menuShare').onclick=()=>share(times[times.length-1]);
+$('menuExport').onclick=()=>$('export').click();
+
 // ---- donate (PromptPay)
 const crc16=str=>{let c=0xFFFF;for(let i=0;i<str.length;i++){c^=str.charCodeAt(i)<<8;for(let j=0;j<8;j++)c=c&0x8000?((c<<1)^0x1021)&0xFFFF:(c<<1)&0xFFFF}return c.toString(16).toUpperCase().padStart(4,'0')};
 function ppPayload(amount){
@@ -2770,22 +2811,62 @@ function ppPayload(amount){
   const p=f('00','01')+f('01','12')+f('29',f('00','A000000677010111')+f('03','140000821050109'))+f('53','764')+f('54',amount.toFixed(2))+f('58','TH')+'6304';
   return p+crc16(p);
 }
-const dm=$('donate'),closeDonate=()=>{dm.classList.remove('open');if(document.activeElement)document.activeElement.blur()};
+let dTick=0,dExp=0,dVal=0;
+const stopTick=()=>{clearInterval(dTick);dTick=0};
+const dm=$('donate'),closeDonate=()=>{stopTick();dm.classList.remove('open');if(document.activeElement)document.activeElement.blur()};
 const dStep=n=>{$('dS1').hidden=n!==1;$('dS2').hidden=n!==2};
 [20,50,100,500].forEach(n=>{const b=document.createElement('button');b.textContent='฿'+n;b.onclick=()=>{$('dAmt').value=n;$('dErr').textContent=''};$('chips').appendChild(b)});
 $('openDonate').onclick=e=>{e.currentTarget.blur();dStep(1);$('dErr').textContent='';dm.classList.add('open');setTimeout(()=>$('dAmt').focus(),50)};
 document.querySelectorAll('.dClose').forEach(b=>b.onclick=closeDonate);
-$('dBack').onclick=()=>{dStep(1);$('dAmt').focus()};
+$('dBack').onclick=()=>{stopTick();dStep(1);$('dAmt').focus()};
 dm.addEventListener('pointerdown',e=>{if(e.target===dm)closeDonate()});
 addEventListener('keydown',e=>{if(e.key==='Escape')closeDonate()});
 function donateNext(){
   const v=Math.round(parseFloat($('dAmt').value)*100)/100;
   if(!(v>=1&&v<=100000)){$('dErr').textContent=t('amountErr');return}
-  const q=qrcode(0,'M');q.addData(ppPayload(v));q.make();
-  $('dQR').innerHTML=q.createSvgTag({cellSize:6,margin:0,scalable:true});
-  $('dShow').textContent='฿'+v.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
-  dStep(2);
+  makeQR(v);dStep(2);
 }
+function makeQR(v){
+  dVal=v;
+  const q=qrcode(0,'M');q.addData(ppPayload(v));q.make();
+  const box=$('dQR');box.classList.remove('exp');box.removeAttribute('data-msg');
+  box.innerHTML=q.createSvgTag({cellSize:6,margin:0,scalable:true});
+  $('dShow').textContent='฿'+v.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+  $('dSave').disabled=false;$('dNew').hidden=true;
+  dExp=Date.now()+5*60*1000;stopTick();
+  const tick=()=>{
+    const left=Math.max(0,Math.ceil((dExp-Date.now())/1000)),tm=$('dTimer');
+    if(left<=0){
+      stopTick();box.classList.add('exp');box.dataset.msg=t('qrExpired');
+      tm.className='dtimer exp';tm.textContent=t('qrExpired');
+      $('dSave').disabled=true;$('dNew').hidden=false;return;
+    }
+    tm.className='dtimer';tm.textContent=t('qrLeft')+' '+Math.floor(left/60)+':'+String(left%60).padStart(2,'0');
+  };
+  tick();dTick=setInterval(tick,1000);
+}
+$('dNew').onclick=()=>makeQR(dVal);
+$('dSave').onclick=async()=>{
+  if(Date.now()>=dExp)return;
+  try{
+    const svg=$('dQR').querySelector('svg').outerHTML.replace('<svg','<svg width="560" height="560"');
+    const img=new Image();
+    await new Promise((ok,no)=>{img.onload=ok;img.onerror=no;img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)});
+    const c=document.createElement('canvas');c.width=720;c.height=900;const x=c.getContext('2d');
+    x.fillStyle='#fff';x.fillRect(0,0,720,900);x.drawImage(img,80,60,560,560);
+    const ff="'Sora','Noto Sans Thai',system-ui,sans-serif";x.textAlign='center';
+    x.fillStyle='#111';x.font=`600 58px ${ff}`;x.fillText($('dShow').textContent,360,712);
+    x.fillStyle='#666';x.font=`400 28px ${ff}`;x.fillText('PromptPay',360,764);
+    const e=new Date(dExp),hh=String(e.getHours()).padStart(2,'0')+':'+String(e.getMinutes()).padStart(2,'0');
+    x.fillText(t('qrValid')+' '+hh,360,812);
+    const blob=await new Promise(r=>c.toBlob(r,'image/png')),file=new File([blob],'donate-qr.png',{type:'image/png'});
+    if(navigator.canShare&&navigator.canShare({files:[file]})){
+      try{await navigator.share({files:[file]});return}catch(er){if(er&&er.name==='AbortError')return}
+    }
+    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='donate-qr.png';a.click();
+    toast(t('qrSaved'));
+  }catch(er){}
+};
 $('dNext').onclick=donateNext;
 $('dAmt').addEventListener('keydown',e=>{if(e.key==='Enter')donateNext()});
 $('dAmt').addEventListener('input',()=>{$('dErr').textContent=''});
@@ -2795,7 +2876,7 @@ const TABS=[['global',['Global','ทั่วไป']],['display',['Display','�
 const PCT=[80,90,100,110,125,150].map(v=>[v,v+'%']);
 const COL=(k,en,th)=>[k,'col',[en,th]];
 const SCH={
- global:[['lang','lang',['Language','ภาษา']],['hideTm','chk',['Hide side panel while timing','ซ่อนแผงข้างขณะจับเวลา']],['ms','chk',['Use milliseconds (3 decimals)','ใช้มิลลิวินาที (3 ตำแหน่ง)']],
+ global:[['lang','lang',['Language','ภาษา']],['timeOnly','chk',['Time only mode','โหมดแสดงเวลาอย่างเดียว']],['hideTm','chk',['Hide menu and stats while timing (records stay)','ซ่อนเมนูและสถิติขณะจับเวลา (รายการเวลายังอยู่)']],['ms','chk',['Use milliseconds (3 decimals)','ใช้มิลลิวินาที (3 ตำแหน่ง)']],
   ['tfmt','sel',['Time format','รูปแบบเวลา'],[['auto',['Auto (m:ss.xx)','อัตโนมัติ (m:ss.xx)']],['ms',['Always m:ss.xx','m:ss.xx เสมอ']],['sec',['Seconds only','วินาทีอย่างเดียว']]]],
   ['avgLabel','chk',['Show average label under the timer','แสดงค่าเฉลี่ยใต้ตัวเลขเวลา']],
   ['diff','sel',['Show difference label','แสดงผลต่างจากครั้งก่อน'],[['none',['None','ไม่แสดง']],['gr',['−Green +Red','−เขียว +แดง']],['rg',['−Red +Green','−แดง +เขียว']]]],
@@ -2809,7 +2890,7 @@ const SCH={
   COL('text','Font color','สีตัวอักษร'),COL('bg','Background color','สีพื้นหลัง'),COL('board','Board color','สีแผง'),COL('btn','Button color','สีปุ่ม'),
   COL('idle','Timer color','สีตัวเลขเวลา'),COL('hold','Holding color','สีตอนกดค้าง'),COL('ready','Ready color','สีตอนพร้อม'),COL('run','Running color','สีตอนจับเวลา'),COL('pb','Best time color','สีเวลาดีที่สุด')],
  timer:[['mouse','chk',['Use mouse / touch timer','ใช้เมาส์/แตะหน้าจอจับเวลา']],['insp','chk',['Use WCA inspection (15 s, +2 / DNF)','ใช้การตรวจสอบ WCA (15 วิ, +2 / DNF)']],
-  ['holdT','sel',['Time to hold the space bar (seconds)','เวลากดเว้นวรรคค้าง (วินาที)'],[0,0.2,0.3,0.4,0.5,0.7,1].map(v=>[v,String(v)])],
+  ['holdT','sel',['Time to hold the space bar (seconds)','เวลากดเว้นวรรคค้าง (วินาที)'],[0,0.2,0.3,0.4,0.5,0.7,0.8,1,1.2,1.5,2,3].map(v=>[v,String(v)])],
   ['upd','sel',['Timer update is','การอัปเดตตัวเลขเวลา'],[['real',['Real time','ทันที']],['tenth',['0.1 s','0.1 วินาที']],['sec',['Seconds','วินาที']],['none',['Hidden','ซ่อน']]]],
   ['stopAny','chk',['Stop timer with any key','หยุดจับเวลาด้วยปุ่มใดก็ได้']]],
  scramble:[['scrShow','chk',['Show scramble text','แสดงสูตรสุ่ม']],['scrSize','rng',['Scramble size (5~50)','ขนาดสูตรสุ่ม (5~50)'],5,50],['scrAuto','chk',['Auto scramble size','ปรับขนาดสูตรสุ่มอัตโนมัติ']],
