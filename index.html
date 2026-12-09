@@ -60,6 +60,7 @@ input[type=range]{width:140px}
 .aurora i:nth-child(3){background:#8a4dff;left:35%;top:40%;opacity:.28;animation-delay:-14s}
 @keyframes drift{to{transform:translate(8vmax,6vmax) scale(1.15)}}
 body.hasimg .aurora{display:none}
+.cropbox{position:relative;margin:6px auto 14px;border-radius:16px;overflow:hidden;border:1px solid var(--line);touch-action:none;cursor:grab;background:#000}#cropImg{position:absolute;inset:0;background-repeat:no-repeat;pointer-events:none}.cropbox:active{cursor:grabbing}
 .bgimg{position:fixed;inset:0;z-index:-1;background:center center/cover no-repeat;pointer-events:none;display:none}body.hasimg .bgimg{display:block}
 .app{z-index:1}
 .stage{position:relative;background:radial-gradient(520px circle at var(--mx,50%) var(--my,50%),rgba(255,255,255,.07),transparent 65%)}
@@ -216,6 +217,15 @@ button:disabled{opacity:.4;cursor:not-allowed}
   </div>
 </div>
 
+<div class="modal" id="cropM">
+  <div class="sheet sm" role="dialog" aria-label="Crop" style="width:min(520px,100%)">
+    <h2 data-i18n="cropTitle">Choose the area to show</h2>
+    <div class="cropbox" id="cropBox"><div id="cropImg"></div></div>
+    <div class="set"><label for="cropZ" data-i18n="cropZoom">Zoom</label><input type="range" id="cropZ" min="0" max="100" value="0"></div>
+    <p class="dhint" data-i18n="cropHint">Drag the picture to move it, use the slider to zoom</p>
+    <div class="actions"><button id="cropOk" data-i18n="done">Done</button><button id="cropReset" data-i18n="resetCrop">Reset</button><button id="cropCancel" data-i18n="cancel">Cancel</button></div>
+  </div>
+</div>
 <script>/* qrcode-generator (MIT) */
 //---------------------------------------------------------------------
 //
@@ -2513,7 +2523,7 @@ var qrcode = function() {
 const $=id=>document.getElementById(id), root=document.documentElement.style;
 const DEF={lang:'en',puzzle:'3',idle:'#ffffff',hold:'#ff6b81',ready:'#34f5c5',run:'#8fd3ff',bg:'#0a0f1f',text:'#f4f7ff',board:'#ffffff',btn:'#ffffff',pb:'#ffd166',theme:'aurora',dim:30,img:'',
  hideTm:1,timeOnly:0,ms:0,tfmt:'auto',avgLabel:1,diff:'gr',hints:1,zoom:100,font:'def',tsize:70,smallDec:1,pos:'right',
- mouse:1,insp:0,holdT:1.2,hold12:1,upd:'real',stopAny:0,scrShow:1,scrSize:20,scrAuto:1,scrMono:0,scrAlign:'center',trim:5,showScrList:0,showDate:0};
+ mouse:1,insp:0,holdT:1.2,bgcx:0.5,bgcy:0.5,bgcw:1,hold12:1,upd:'real',stopAny:0,scrShow:1,scrSize:20,scrAuto:1,scrMono:0,scrAlign:'center',trim:5,showScrList:0,showDate:0};
 const THEMES={
  aurora:{text:'#f4f7ff',bg:'#0a0f1f',idle:'#ffffff',hold:'#ff6b81',ready:'#34f5c5',run:'#8fd3ff',board:'#ffffff',btn:'#ffffff',pb:'#ffd166'},
  light:{text:'#1c2333',bg:'#eef2fb',idle:'#1c2333',hold:'#e5484d',ready:'#12a594',run:'#3e63dd',board:'#000000',btn:'#000000',pb:'#d97706'},
@@ -2528,8 +2538,8 @@ const store={
 };
 cfg={...DEF,...store.get('cube.cfg',{})};if(!store.get('cube.cfg',{}).hold12){cfg.holdT=1.2;cfg.hold12=1;store.set('cube.cfg',cfg)} times=store.get('cube.times',[]);
 const T={
- en:{settings:'Settings',best:'Best',worst:'Worst',average:'Average',solves:'Solves',ao5:'Average of 5',ao12:'Average of 12',times:'Times',clearAll:'Clear all',confirm:'Click again to confirm',newBest:'New best time',cIdle:'Timer color',cHold:'Holding color',cReady:'Ready color',cRun:'Running color',cBg:'Background color',dim:'Background dimming',lang:'Language',importBg:'Import background',removeBg:'Remove image',reset:'Reset all',done:'Done',delete:'Delete',deleteAria:'Delete time',empty:'No times yet. Hold space to start your first solve.',hintStart:'Hold space until it turns green, then release',hintHolding:'Keep holding…',hintRelease:'Release to start',hintStop:'Press space to stop',hintNext:'Hold space to start the next solve',hintLonger:'Hold a little longer until it turns green',rndPuz:'Random puzzle',prevScr:'Last',newScr:'New scramble',export:'Export',timeOnly:'Time only mode',shareLatest:'Share latest time',exportT:'Export times',donate:'♥ Donate',donateTitle:'Support the creator',amountLbl:'Enter amount (THB)',next:'Next',back:'Back',cancel:'Cancel',scanHint:'Scan with your banking app to donate',amountErr:'Enter an amount from 1 to 100,000 baht',credit:'Created by Prince Thailand, 9/12/69',share:'Share',hideScr:'Hide scramble',showScr:'Show scramble',copied:'Copied to clipboard',imgSaved:'Image saved to your downloads',noShare:'No time to share yet',hintInsp:'Inspection: hold space, release to start',saveQr:'Save QR code',newQr:'New QR',qrLeft:'Expires in',qrExpired:'QR expired',qrSaved:'QR code saved',qrValid:'Valid until'},
- th:{settings:'ตั้งค่า',best:'ดีที่สุด',worst:'แย่ที่สุด',average:'เฉลี่ย',solves:'จำนวนครั้ง',ao5:'เฉลี่ย 5 ครั้ง',ao12:'เฉลี่ย 12 ครั้ง',times:'เวลา',clearAll:'ล้างทั้งหมด',confirm:'กดอีกครั้งเพื่อยืนยัน',newBest:'สถิติใหม่!',cIdle:'สีตัวเลขเวลา',cHold:'สีตอนกดค้าง',cReady:'สีตอนพร้อม',cRun:'สีตอนจับเวลา',cBg:'สีพื้นหลัง',dim:'ความมืดของพื้นหลัง',lang:'ภาษา',importBg:'นำเข้าพื้นหลัง',removeBg:'ลบรูปภาพ',reset:'รีเซ็ตทั้งหมด',done:'เสร็จสิ้น',delete:'ลบ',deleteAria:'ลบเวลา',empty:'ยังไม่มีเวลา กดปุ่มเว้นวรรคค้างไว้เพื่อเริ่มครั้งแรก',hintStart:'กดปุ่มเว้นวรรคค้างไว้จนเป็นสีเขียว แล้วปล่อยเพื่อเริ่ม',hintHolding:'กดค้างไว้…',hintRelease:'ปล่อยเพื่อเริ่ม',hintStop:'กดเว้นวรรคเพื่อหยุด',hintNext:'กดเว้นวรรคค้างไว้เพื่อเริ่มครั้งต่อไป',hintLonger:'กดค้างนานอีกนิดจนเป็นสีเขียว',rndPuz:'สุ่มประเภท',prevScr:'ก่อนหน้า',newScr:'สุ่มสูตรใหม่',export:'ส่งออก',timeOnly:'โหมดแสดงเวลาอย่างเดียว',shareLatest:'แชร์เวลาล่าสุด',exportT:'ส่งออกเวลา',donate:'♥ สนับสนุน',donateTitle:'สนับสนุนผู้สร้าง',amountLbl:'ใส่จำนวนเงิน (บาท)',next:'ถัดไป',back:'ย้อนกลับ',cancel:'ยกเลิก',scanHint:'สแกนด้วยแอปธนาคารเพื่อบริจาค',amountErr:'ใส่จำนวนเงิน 1 ถึง 100,000 บาท',credit:'สร้างโดย Prince Thailand, 9/12/69',share:'แชร์',hideScr:'ซ่อนสูตรสุ่ม',showScr:'แสดงสูตรสุ่ม',copied:'คัดลอกแล้ว',imgSaved:'บันทึกรูปภาพแล้ว',noShare:'ยังไม่มีเวลาให้แชร์',hintInsp:'ตรวจสอบ: กดเว้นวรรคค้างแล้วปล่อยเพื่อเริ่ม',saveQr:'บันทึก QR code',newQr:'สร้าง QR ใหม่',qrLeft:'หมดอายุใน',qrExpired:'QR หมดอายุแล้ว',qrSaved:'บันทึก QR code แล้ว',qrValid:'ใช้ได้ถึง'}
+ en:{settings:'Settings',best:'Best',worst:'Worst',average:'Average',solves:'Solves',ao5:'Average of 5',ao12:'Average of 12',times:'Times',clearAll:'Clear all',confirm:'Click again to confirm',newBest:'New best time',cIdle:'Timer color',cHold:'Holding color',cReady:'Ready color',cRun:'Running color',cBg:'Background color',dim:'Background dimming',lang:'Language',importBg:'Import background',removeBg:'Remove image',reset:'Reset all',done:'Done',delete:'Delete',deleteAria:'Delete time',empty:'No times yet. Hold space to start your first solve.',hintStart:'Hold space until it turns green, then release',hintHolding:'Keep holding…',hintRelease:'Release to start',hintStop:'Press space to stop',hintNext:'Hold space to start the next solve',hintLonger:'Hold a little longer until it turns green',rndPuz:'Random puzzle',prevScr:'Last',newScr:'New scramble',export:'Export',timeOnly:'Time only mode',shareLatest:'Share latest time',exportT:'Export times',donate:'♥ Donate',donateTitle:'Support the creator',amountLbl:'Enter amount (THB)',next:'Next',back:'Back',cancel:'Cancel',scanHint:'Scan with your banking app to donate',amountErr:'Enter an amount from 1 to 100,000 baht',credit:'Created by Prince Thailand, 9/12/69',share:'Share',hideScr:'Hide scramble',showScr:'Show scramble',copied:'Copied to clipboard',imgSaved:'Image saved to your downloads',noShare:'No time to share yet',hintInsp:'Inspection: hold space, release to start',saveQr:'Save QR code',newQr:'New QR',qrLeft:'Expires in',qrExpired:'QR expired',qrSaved:'QR code saved',qrValid:'Valid until',adjustCrop:'Adjust crop',cropTitle:'Choose the area to show',cropZoom:'Zoom',cropHint:'Drag the picture to move it, use the slider to zoom',resetCrop:'Reset',gifBig:'This GIF is too large to keep after reload'},
+ th:{settings:'ตั้งค่า',best:'ดีที่สุด',worst:'แย่ที่สุด',average:'เฉลี่ย',solves:'จำนวนครั้ง',ao5:'เฉลี่ย 5 ครั้ง',ao12:'เฉลี่ย 12 ครั้ง',times:'เวลา',clearAll:'ล้างทั้งหมด',confirm:'กดอีกครั้งเพื่อยืนยัน',newBest:'สถิติใหม่!',cIdle:'สีตัวเลขเวลา',cHold:'สีตอนกดค้าง',cReady:'สีตอนพร้อม',cRun:'สีตอนจับเวลา',cBg:'สีพื้นหลัง',dim:'ความมืดของพื้นหลัง',lang:'ภาษา',importBg:'นำเข้าพื้นหลัง',removeBg:'ลบรูปภาพ',reset:'รีเซ็ตทั้งหมด',done:'เสร็จสิ้น',delete:'ลบ',deleteAria:'ลบเวลา',empty:'ยังไม่มีเวลา กดปุ่มเว้นวรรคค้างไว้เพื่อเริ่มครั้งแรก',hintStart:'กดปุ่มเว้นวรรคค้างไว้จนเป็นสีเขียว แล้วปล่อยเพื่อเริ่ม',hintHolding:'กดค้างไว้…',hintRelease:'ปล่อยเพื่อเริ่ม',hintStop:'กดเว้นวรรคเพื่อหยุด',hintNext:'กดเว้นวรรคค้างไว้เพื่อเริ่มครั้งต่อไป',hintLonger:'กดค้างนานอีกนิดจนเป็นสีเขียว',rndPuz:'สุ่มประเภท',prevScr:'ก่อนหน้า',newScr:'สุ่มสูตรใหม่',export:'ส่งออก',timeOnly:'โหมดแสดงเวลาอย่างเดียว',shareLatest:'แชร์เวลาล่าสุด',exportT:'ส่งออกเวลา',donate:'♥ สนับสนุน',donateTitle:'สนับสนุนผู้สร้าง',amountLbl:'ใส่จำนวนเงิน (บาท)',next:'ถัดไป',back:'ย้อนกลับ',cancel:'ยกเลิก',scanHint:'สแกนด้วยแอปธนาคารเพื่อบริจาค',amountErr:'ใส่จำนวนเงิน 1 ถึง 100,000 บาท',credit:'สร้างโดย Prince Thailand, 9/12/69',share:'แชร์',hideScr:'ซ่อนสูตรสุ่ม',showScr:'แสดงสูตรสุ่ม',copied:'คัดลอกแล้ว',imgSaved:'บันทึกรูปภาพแล้ว',noShare:'ยังไม่มีเวลาให้แชร์',hintInsp:'ตรวจสอบ: กดเว้นวรรคค้างแล้วปล่อยเพื่อเริ่ม',saveQr:'บันทึก QR code',newQr:'สร้าง QR ใหม่',qrLeft:'หมดอายุใน',qrExpired:'QR หมดอายุแล้ว',qrSaved:'บันทึก QR code แล้ว',qrValid:'ใช้ได้ถึง',adjustCrop:'ปรับตำแหน่งรูป',cropTitle:'เลือกพื้นที่ที่จะแสดง',cropZoom:'ซูม',cropHint:'ลากรูปเพื่อเลื่อน ใช้แถบเลื่อนเพื่อซูม',resetCrop:'รีเซ็ต',gifBig:'GIF นี้ใหญ่เกินไป รีโหลดแล้วจะไม่คงอยู่'}
 };
 const t=k=>(T[cfg.lang]||T.en)[k];
 
@@ -2549,13 +2559,32 @@ const aoN=n=>{
 };
 
 const FONTS={def:'var(--font)',mono:"ui-monospace,'SFMono-Regular',Menlo,Consolas,monospace",serif:"Georgia,'Times New Roman',serif",round:"'Trebuchet MS','Segoe UI',sans-serif"};
+let bgSrc='',bgDim=null;
+function cropGeom(W,H,st,iw,ih){
+  const maxCw=Math.min(1,ih*W/(iw*H)),cw=Math.min(st.cw||1,maxCw),ch=cw*iw*H/(W*ih);
+  const cx=Math.min(1-cw/2,Math.max(cw/2,st.cx)),cy=Math.min(1-ch/2,Math.max(ch/2,st.cy)),k=W/(cw*iw);
+  return {cw,ch,cx,cy,maxCw,w:iw*k,h:ih*k,l:-(cx-cw/2)*iw*k,t:-(cy-ch/2)*ih*k};
+}
+function paintCrop(el,g){el.style.backgroundSize=g.w+'px '+g.h+'px';el.style.backgroundPosition=g.l+'px '+g.t+'px'}
+function layoutBg(){
+  const el=$('bgimg');
+  if(!cfg.img){bgSrc='';bgDim=null;el.style.backgroundImage='';return}
+  if(bgSrc!==cfg.img){
+    bgSrc=cfg.img;bgDim=null;el.style.backgroundImage=`url("${cfg.img}")`;
+    const im=new Image();im.onload=()=>{if(bgSrc===cfg.img){bgDim=[im.naturalWidth,im.naturalHeight];layoutBg()}};im.src=cfg.img;return;
+  }
+  if(!bgDim)return;
+  const W=el.clientWidth,H=el.clientHeight;if(!W||!H)return;
+  paintCrop(el,cropGeom(W,H,{cx:cfg.bgcx,cy:cfg.bgcy,cw:cfg.bgcw},bgDim[0],bgDim[1]));
+}
+addEventListener('resize',layoutBg);
 function applyCfg(){
   ['idle','hold','ready','run','bg','text','board','btn','pb'].forEach(k=>root.setProperty('--'+k,cfg[k]));
   const z=cfg.zoom/100;root.setProperty('--z',z);root.setProperty('--zh',(100/z)+'vh');
   root.setProperty('--tsize',`min(${24+cfg.tsize*2.2}px,24vw)`);root.setProperty('--tfont',FONTS[cfg.font]||FONTS.def);
   const b=document.body;
   b.classList.toggle('hasimg',!!cfg.img);b.classList.toggle('left',cfg.pos==='left');b.classList.toggle('hidetm',!!cfg.hideTm);b.classList.toggle('timeonly',!!cfg.timeOnly);$('togTO').dataset.on=cfg.timeOnly?1:0;
-  $('bgimg').style.backgroundImage=cfg.img?`url("${cfg.img}")`:'none';
+  layoutBg();
   b.style.setProperty('--veil',`rgba(0,0,0,${cfg.img?cfg.dim/100:0})`);
   $('hint').style.display=cfg.hints?'':'none';
   const st=$('scrText').style;st.textAlign=cfg.scrAlign;st.display=cfg.scrShow?'':'none';$('scrName').style.display=cfg.scrShow?'':'none';
@@ -2929,7 +2958,9 @@ function buildSet(){
     }else if(type==='col'){c=mk('input',{type:'color',value:cfg[k]});c.oninput=()=>chg(k,c.value,1)}
     else if(type==='bg'){
       c=mk('div',{className:'rg'});const i=mk('button',{textContent:t('importBg')}),r=mk('button',{textContent:t('removeBg')});
-      i.onclick=()=>$('file').click();r.onclick=()=>{cfg.img='';saveCfg();applyCfg()};c.append(i,r);
+      i.onclick=()=>$('file').click();r.onclick=()=>{cfg.img='';saveCfg();applyCfg();buildSet()};c.append(i);
+      if(cfg.img){const a=mk('button',{textContent:t('adjustCrop')});a.onclick=()=>openCrop();c.append(a)}
+      c.append(r);
     }
     lb.htmlFor='';d.appendChild(c);pn.appendChild(d);
   });
@@ -2946,14 +2977,58 @@ $('file').addEventListener('change',e=>{
   r.onload=()=>{
     const im=new Image();
     im.onload=()=>{
-      const s=Math.min(1,2560/Math.max(im.width,im.height)),c=document.createElement('canvas');
-      c.width=im.width*s;c.height=im.height*s;c.getContext('2d').drawImage(im,0,0,c.width,c.height);
-      cfg.img=c.toDataURL('image/jpeg',.85);applyCfg();saveCfg();
+      const gif=f.type==='image/gif';
+      let src=r.result,w=im.naturalWidth,h=im.naturalHeight;
+      if(!gif){
+        const s=Math.min(1,2560/Math.max(w,h)),c=document.createElement('canvas');
+        c.width=Math.round(w*s);c.height=Math.round(h*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+        src=c.toDataURL('image/jpeg',.85);w=c.width;h=c.height;
+      }
+      cfg.img=src;cfg.bgcx=.5;cfg.bgcy=.5;cfg.bgcw=1;
+      bgSrc=src;bgDim=[w,h];$('bgimg').style.backgroundImage=`url("${src}")`;
+      applyCfg();saveCfg();
+      if(gif){try{localStorage.setItem('cube.cfg',JSON.stringify(cfg))}catch(er){toast(t('gifBig'))}}
+      buildSet();openCrop();
     };
     im.src=r.result;
   };
   r.readAsDataURL(f);e.target.value='';
 });
+
+// ---- crop picker (user chooses the visible area; GIFs keep animating)
+const cropM=$('cropM'),cbox=$('cropBox'),cimg=$('cropImg');let cst=null,cdrag=null;
+function cropDraw(){
+  if(!bgDim||!cst)return;
+  const W=cbox.clientWidth,H=cbox.clientHeight,g=cropGeom(W,H,cst,bgDim[0],bgDim[1]);
+  cst.cx=g.cx;cst.cy=g.cy;cst.cw=g.cw;paintCrop(cimg,g);
+  $('cropZ').value=Math.round((g.maxCw/g.cw-1)/3*100);
+}
+function openCrop(){
+  if(!cfg.img||!bgDim)return;
+  cst={cx:cfg.bgcx,cy:cfg.bgcy,cw:cfg.bgcw};
+  const ar=innerWidth/innerHeight,mw=Math.min(innerWidth-72,460),mh=innerHeight*.5;
+  let w=mw,h=w/ar;if(h>mh){h=mh;w=h*ar}
+  cbox.style.width=Math.round(w)+'px';cbox.style.height=Math.round(h)+'px';
+  cimg.style.backgroundImage=`url("${cfg.img}")`;
+  cropM.classList.add('open');cropDraw();
+}
+cbox.addEventListener('pointerdown',e=>{cdrag={x:e.clientX,y:e.clientY,s:{...cst}};cbox.setPointerCapture(e.pointerId)});
+cbox.addEventListener('pointermove',e=>{
+  if(!cdrag)return;
+  const W=cbox.clientWidth,H=cbox.clientHeight,g=cropGeom(W,H,cdrag.s,bgDim[0],bgDim[1]);
+  cst.cw=g.cw;cst.cx=g.cx-(e.clientX-cdrag.x)/W*g.cw;cst.cy=g.cy-(e.clientY-cdrag.y)/H*g.ch;cropDraw();
+});
+['pointerup','pointercancel'].forEach(n=>cbox.addEventListener(n,()=>{cdrag=null}));
+$('cropZ').addEventListener('input',e=>{
+  const W=cbox.clientWidth,H=cbox.clientHeight,g=cropGeom(W,H,cst,bgDim[0],bgDim[1]);
+  cst.cw=g.maxCw/(1+3*e.target.value/100);cropDraw();
+});
+$('cropReset').onclick=()=>{cst={cx:.5,cy:.5,cw:1};cropDraw()};
+const closeCrop=()=>{cropM.classList.remove('open');if(document.activeElement)document.activeElement.blur()};
+$('cropCancel').onclick=closeCrop;
+$('cropOk').onclick=()=>{cfg.bgcx=cst.cx;cfg.bgcy=cst.cy;cfg.bgcw=cst.cw;saveCfg();layoutBg();closeCrop()};
+cropM.addEventListener('pointerdown',e=>{if(e.target===cropM)closeCrop()});
+addEventListener('keydown',e=>{if(e.key==='Escape')closeCrop()});
 $('reset').onclick=()=>{cfg={...DEF,lang:cfg.lang,puzzle:cfg.puzzle};saveCfg();applyCfg();applyLang();resetClock()};
 $('export').onclick=()=>{
   const rows=['No,Time,Scramble,Date',...times.map((x,i)=>`${i+1},${fmt(x.ms)},"${(x.sc||'').replace(/\n/g,' ')}",${x.d?new Date(x.d).toISOString():''}`)];
